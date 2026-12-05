@@ -1,38 +1,36 @@
-
 import pymupdf
 import pytesseract
 from PIL import Image
 import io
 import os
+import platform
+import shutil
 
-# Configure Tesseract OCR
-pytesseract.pytesseract.tesseract_cmd = (
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-)
+if platform.system() == "Windows":
+    windows_path = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+    if os.path.exists(windows_path):
+        pytesseract.pytesseract.tesseract_cmd = windows_path
+else:
+    pytesseract.pytesseract.tesseract_cmd = shutil.which("tesseract") or "tesseract"
 
 
 def extract_from_pdf(file_path):
-    """Extract text from PDF invoices."""
     text = ""
 
     try:
         doc = pymupdf.open(file_path)
 
         for page in doc:
-            page_text = page.get_text()
-            text += page_text + "\n"
+            text += page.get_text() + "\n"
 
         doc.close()
 
-        # Scanned PDF fallback
         if not text.strip():
             doc = pymupdf.open(file_path)
 
             for page in doc:
                 pix = page.get_pixmap(dpi=200)
-                image = Image.open(
-                    io.BytesIO(pix.tobytes("png"))
-                )
+                image = Image.open(io.BytesIO(pix.tobytes("png")))
                 text += pytesseract.image_to_string(image) + "\n"
 
             doc.close()
@@ -44,20 +42,15 @@ def extract_from_pdf(file_path):
 
 
 def extract_from_image(file_path):
-    """Extract text from JPG and PNG invoices."""
-
     try:
         image = Image.open(file_path)
-        text = pytesseract.image_to_string(image)
-        return text
+        return pytesseract.image_to_string(image)
 
     except Exception as e:
         return f"Image extraction error: {e}"
 
 
 def extract_text(file_path):
-    """Automatically detect document format."""
-
     extension = os.path.splitext(file_path)[1].lower()
 
     if extension == ".pdf":
