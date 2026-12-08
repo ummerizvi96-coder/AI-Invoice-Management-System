@@ -1,9 +1,25 @@
+
+# Python
 venv/
 __pycache__/
-*.pyc
+*.py[cod]
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Environment and secrets
 .env
-.streamlit/secrets.toml
-invoices.db
+.env.*
+!.env.example
+
+# Database files
 *.db
+*.sqlite3
+
+# Uploaded and private files
+backend/uploads/
 invoices/
-.DS_Store
+
+# Editor
+.vscode/
